@@ -17,6 +17,9 @@ jobs:
         build_configuration: [Release]
         build_platform: [x64, Win32, arm64]
 
+    env:
+      PLUGIN_CACHE_DIR: 'C:\Users\Public\Downloads'
+
     steps:
     - name: Checkout repo
       uses: actions/checkout@v7
@@ -28,6 +31,14 @@ jobs:
     - name: check used package versions
       working-directory: .
       run: pip3 freeze
+
+    # Use cache if it exists and `requirements.txt' has not changed since the previous commit
+    - name: Restore cached plugins
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: '${{ env.PLUGIN_CACHE_DIR }}'
+        key: ${{ matrix.build_platform }}-plugin-cache-${{ hashFiles('requirements.txt') }}
 
     - name: Validate json
       working-directory: .
